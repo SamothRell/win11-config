@@ -1,24 +1,24 @@
-﻿\# win11-config
+﻿# win11-config
 
 Reconstruire mon PC Windows 11.
 
 
 
-\## Contenu
+## Contenu
 
-\- `bootstrap.ps1` : installation et réglages
+- `bootstrap.ps1` : installation et réglages
 
-\- `apps.txt` et `apps.ps1` : logiciels à installer et à supprimer
+- `apps.txt` et `apps.ps1` : logiciels à installer et à supprimer
 
-\- `update.ps1` : mises à jour Windows et pilotes
+- `update.ps1` : mises à jour Windows et pilotes
 
-\- `ssh/config` et `ssh/id\_rsa.pub` : configuration SSH (jamais de clé privée ici)
+- `ssh/config` et `ssh/id\_rsa.pub` : configuration SSH (jamais de clé privée ici)
 
 
 
-\## Installer un nouveau PC
+## Installer un nouveau PC
 
-\### 1. Windows
+### 1. Windows
 
 Démarrer sur la clé USB (avec `autounattend.xml` à la racine), choisir le disque,
 
@@ -26,7 +26,7 @@ puis se connecter avec le compte Microsoft. Sans réseau, installer d'abord le p
 
 
 
-\### 2. Dépôt (PowerShell en administrateur)
+### 2. Dépôt (PowerShell en administrateur)
 
 ```powershell
 
@@ -48,7 +48,7 @@ Après un redémarrage, relancer `update.ps1` jusqu'à ce qu'il ne propose plus 
 
 
 
-\### 3. NetBird (cloud)
+### 3. NetBird (cloud)
 
 Rouvrir PowerShell, puis :
 
@@ -64,7 +64,7 @@ Sur app.netbird.io, ajouter le PC aux mêmes groupes que l'ancien.
 
 
 
-\### 4. Bitwarden
+### 4. Bitwarden
 
 ```powershell
 
@@ -78,7 +78,7 @@ activer l'agent SSH. Bitwarden doit rester ouvert et déverrouillé.
 
 
 
-\### 5. SSH (PowerShell en administrateur)
+### 5. SSH (PowerShell en administrateur)
 
 ```powershell
 
@@ -104,7 +104,7 @@ foreach ($h in "pve","pbs","docker-apps","docker-media") {
 
 
 
-\## Ajouter ou supprimer un logiciel
+## Ajouter ou supprimer un logiciel
 Dans `apps.txt` : `add:Identifiant` pour installer, `rem:Identifiant` pour supprimer.
 Trouver l'identifiant avec `winget search nom`.
 Lancer `apps.ps1` (PowerShell en administrateur), puis `git commit` et `git push`.
@@ -112,5 +112,6 @@ Lancer `apps.ps1` (PowerShell en administrateur), puis `git commit` et `git push
 ## À retirer d'un ancien PC
 
 Le supprimer des Peers sur app.netbird.io.
+
 
 
