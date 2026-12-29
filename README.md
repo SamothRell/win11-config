@@ -1,4 +1,4 @@
-\# win11-config
+﻿\# win11-config
 
 Reconstruire mon PC Windows 11.
 
@@ -8,7 +8,7 @@ Reconstruire mon PC Windows 11.
 
 \- `bootstrap.ps1` : installation et réglages
 
-\- `packages.json` : liste des logiciels winget
+\- `apps.txt` et `apps.ps1` : logiciels à installer et à supprimer
 
 \- `update.ps1` : mises à jour Windows et pilotes
 
@@ -105,44 +105,12 @@ foreach ($h in "pve","pbs","docker-apps","docker-media") {
 
 
 \## Ajouter ou supprimer un logiciel
+Dans `apps.txt` : `add:Identifiant` pour installer, `rem:Identifiant` pour supprimer.
+Trouver l'identifiant avec `winget search nom`.
+Lancer `apps.ps1` (PowerShell en administrateur), puis `git commit` et `git push`.
 
-Installer ou désinstaller d'abord sur le PC, puis :
-
-```powershell
-
-cd "$HOME\\win11-config"
-
-git pull
-
-winget export -o packages.json
-
-git diff
-
-git add packages.json
-
-git commit -m "Met a jour les logiciels"
-
-git push
-
-```
-
-\- Pour un logiciel cité dans `bootstrap.ps1`, modifier aussi ce fichier.
-
-\- Retirer un logiciel de la liste ne le désinstalle pas des autres PC.
-
-
-
-\## Retirer OneDrive (préinstallé)
-
-1\. Désactiver la sauvegarde des dossiers, récupérer les fichiers en ligne, dissocier le PC.
-
-2\. `winget uninstall -e --id Microsoft.OneDrive`
-
-3\. Garder cette même ligne dans `bootstrap.ps1`.
-
-
-
-\## À retirer d'un ancien PC
+## À retirer d'un ancien PC
 
 Le supprimer des Peers sur app.netbird.io.
+
 
