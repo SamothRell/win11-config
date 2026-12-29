@@ -11,3 +11,5 @@ Copy-Item "$PSScriptRoot\ssh\*" "$HOME\.ssh\" -Force
 winget install -e --id Microsoft.VisualStudioCode
 winget install -e --id Notepad++.Notepad++
 winget install -e --id Google.AndroidStudio
+
+winget install -e --id Netbird.Netbird
