@@ -8,3 +8,6 @@ Set-Service ssh-agent -StartupType Disabled
 
 New-Item -ItemType Directory -Force "$HOME\.ssh" | Out-Null
 Copy-Item "$PSScriptRoot\ssh\*" "$HOME\.ssh\" -Force
+winget install -e --id Microsoft.VisualStudioCode
+winget install -e --id Notepad++.Notepad++
+winget install -e --id Google.AndroidStudio
