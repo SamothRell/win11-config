@@ -13,3 +13,5 @@ winget install -e --id Notepad++.Notepad++
 winget install -e --id Google.AndroidStudio
 
 winget install -e --id Netbird.Netbird
+
+winget uninstall -e --id Microsoft.OneDrive
