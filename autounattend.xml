@@ -11,10 +11,8 @@
       <UILanguage>fr-FR</UILanguage>
       <UserLocale>fr-FR</UserLocale>
     </component>
-
     <component name="Microsoft-Windows-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
       <DiskConfiguration>
-        <WillShowUI>OnError</WillShowUI>
         <Disk wcm:action="add">
           <DiskID>0</DiskID>
           <WillWipeDisk>true</WillWipeDisk>
@@ -22,7 +20,7 @@
             <CreatePartition wcm:action="add">
               <Order>1</Order>
               <Type>EFI</Type>
-              <Size>260</Size>
+              <Size>300</Size>
             </CreatePartition>
             <CreatePartition wcm:action="add">
               <Order>2</Order>
@@ -44,6 +42,10 @@
             </ModifyPartition>
             <ModifyPartition wcm:action="add">
               <Order>2</Order>
+              <PartitionID>2</PartitionID>
+            </ModifyPartition>
+            <ModifyPartition wcm:action="add">
+              <Order>3</Order>
               <PartitionID>3</PartitionID>
               <Format>NTFS</Format>
               <Label>Windows</Label>
@@ -52,7 +54,6 @@
           </ModifyPartitions>
         </Disk>
       </DiskConfiguration>
-
       <ImageInstall>
         <OSImage>
           <InstallTo>
@@ -61,12 +62,8 @@
           </InstallTo>
         </OSImage>
       </ImageInstall>
-
       <UserData>
         <AcceptEula>true</AcceptEula>
-        <ProductKey>
-          <Key>VK7JG-NPHTM-C97JM-9MPGT-3V66T</Key>
-        </ProductKey>
       </UserData>
     </component>
   </settings>
@@ -78,18 +75,17 @@
       <UILanguage>fr-FR</UILanguage>
       <UserLocale>fr-FR</UserLocale>
     </component>
-
     <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
-      <TimeZone>Romance Standard Time</TimeZone>
       <OOBE>
         <HideEULAPage>true</HideEULAPage>
         <HideOEMRegistrationScreen>true</HideOEMRegistrationScreen>
         <HideOnlineAccountScreens>false</HideOnlineAccountScreens>
         <HideWirelessSetupInOOBE>false</HideWirelessSetupInOOBE>
-        <HideLocalAccountScreen>true</HideLocalAccountScreen>
+        <HideLocalAccountScreen>false</HideLocalAccountScreen>
         <ProtectYourPC>3</ProtectYourPC>
         <NetworkLocation>Home</NetworkLocation>
-        <SkipMachineOOBE>true</SkipMachineOOBE>
+        <SkipMachineOOBE>false</SkipMachineOOBE>
+        <SkipUserOOBE>false</SkipUserOOBE>
       </OOBE>
     </component>
   </settings>
