@@ -1,0 +1,28 @@
+Host docker-apps
+    HostName 192.168.1.8
+    User samothrell
+    RemoteForward 11434 127.0.0.1:11434
+    ExitOnForwardFailure yes
+
+Host docker-media
+    HostName 192.168.1.6
+    User samothrell
+    RemoteForward 11434 127.0.0.1:11434
+    ExitOnForwardFailure yes
+
+Host pbs
+    HostName 192.168.1.19
+    User samothrell
+
+Host pve
+    HostName 192.168.1.11
+    User samothrell
+
+Host sobek
+    HostName 192.168.1.7
+    User Thomas
+    Port 1122
+
+Host *
+    IdentityFile ~/.ssh/id_rsa.pub
+    IdentitiesOnly yes

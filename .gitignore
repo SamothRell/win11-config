@@ -1,0 +1,5 @@
+id_*
+!id_*.pub
+*.pem
+*.ppk
+*.key
