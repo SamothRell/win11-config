@@ -1,121 +1,53 @@
-﻿# win11-config
+# win11-config
 
-Reconstruire mon PC Windows 11.
-
-
+Scripts de configuration pour reconstruire un PC Windows 11. Exécutez `setup.ps1` dans Windows PowerShell **en tant qu’administrateur** pour choisir les opérations depuis un menu.
 
 ## Contenu
 
-- `bootstrap.ps1` : installation et réglages
+- `setup.ps1` : menu interactif (logiciels, SSH/Bitwarden, mises à jour/pilotes, ou tout faire) et téléchargement des fichiers manquants depuis GitHub.
+- `bootstrap.ps1` : ancien flux complet de configuration.
+- `apps.txt` et `apps.ps1` : logiciels à installer (`add:Identifiant`) ou à supprimer (`rem:Identifiant`) ; les identifiants `add:` existants servent aussi aux mises à niveau (`winget install`).
+- `update.ps1` : mises à jour Windows et pilotes via PSWindowsUpdate.
+- `ssh/config` et `ssh/id_rsa.pub` : configuration SSH et clé publique uniquement.
 
-- `apps.txt` et `apps.ps1` : logiciels à installer et à supprimer
+## Installation / lancement
 
-- `update.ps1` : mises à jour Windows et pilotes
-
-- `ssh/config` et `ssh/id\_rsa.pub` : configuration SSH (jamais de clé privée ici)
-
-
-
-## Installer un nouveau PC
-
-### 1. Windows
-
-Démarrer sur la clé USB (avec `autounattend.xml` à la racine), choisir le disque,
-
-puis se connecter avec le compte Microsoft. Sans réseau, installer d'abord le pilote du fabricant.
-
-
-
-### 2. Dépôt (PowerShell en administrateur)
+Dans Windows PowerShell en administrateur :
 
 ```powershell
-
 winget install -e --id Git.Git --accept-source-agreements --accept-package-agreements
-
-$env:Path += ";$env:ProgramFiles\\Git\\cmd"
-
-git clone https://github.com/SamothRell/win11-config.git "$HOME\\win11-config"
-
-cd "$HOME\\win11-config"
-
-powershell -ExecutionPolicy Bypass -File .\\bootstrap.ps1
-
-powershell -ExecutionPolicy Bypass -File .\\update.ps1
-
+$env:Path += ";$env:ProgramFiles\Git\cmd"
+git clone https://github.com/SamothRell/win11-config.git "$HOME\win11-config"
+Set-Location "$HOME\win11-config"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1
 ```
 
-Après un redémarrage, relancer `update.ps1` jusqu'à ce qu'il ne propose plus rien.
-
-
-
-### 3. NetBird (cloud)
-
-Rouvrir PowerShell, puis :
+Dans le menu, choisissez une opération ou « Tout faire ». Pour les mises à jour, le script demande si le redémarrage automatique est autorisé. Si le dépôt cloné est absent, récupérez le script de menu puis lancez-le :
 
 ```powershell
-
-netbird up
-
-netbird status -d
-
+New-Item -ItemType Directory -Force "$HOME\win11-config" | Out-Null
+Invoke-WebRequest -Uri "https://raw.githubusercontent.com/SamothRell/win11-config/main/setup.ps1" -OutFile "$HOME\win11-config\setup.ps1"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$HOME\win11-config\setup.ps1"
 ```
 
-Sur app.netbird.io, ajouter le PC aux mêmes groupes que l'ancien.
+Choisissez ensuite « Télécharger / actualiser les fichiers depuis GitHub » ; les scripts requis seront enregistrés dans `$HOME\win11-config` et les opérations apparaîtront lors du menu suivant.
 
+Vous pouvez également exécuter chaque script séparément. `update.ps1` prend `-AutoReboot` ou `-NoAutoReboot` ; sans option, il n’autorise pas le redémarrage automatique.
 
+## Après configuration
 
-### 4. Bitwarden
+- Déverrouillez Bitwarden et activez manuellement son agent SSH. L’agent Windows `ssh-agent` est arrêté puis désactivé pour éviter un conflit. Bitwarden doit rester ouvert et déverrouillé pour l’agent SSH.
+- Définissez Firefox comme navigateur par défaut si souhaité et connectez-vous à Firefox Sync manuellement.
+- Pour NetBird, lancez `netbird up`, puis `netbird status -d` et ajoutez le PC aux groupes appropriés sur app.netbird.io.
 
-```powershell
+## Modifier la sélection des logiciels
 
-winget install -e --id Bitwarden.Bitwarden
+Modifiez `apps.txt` avec `add:Identifiant` ou `rem:Identifiant` (identifiant consultable avec `winget search nom`), puis lancez `apps.ps1` ou l’option correspondante de `setup.ps1`.
 
-```
+## Clé USB d’installation
 
-Choisir le serveur auto-hébergé (adresse de Vaultwarden), se connecter,
+Copiez `autounattend.xml` à la racine de la clé Windows 11. **Attention : le disque 0 est effacé sans confirmation.** Débranchez les autres disques et retirez la clé après l’installation.
 
-activer l'agent SSH. Bitwarden doit rester ouvert et déverrouillé.
+## Sécurité
 
-
-
-### 5. SSH (PowerShell en administrateur)
-
-```powershell
-
-cd "$HOME\\win11-config"
-
-Stop-Service ssh-agent -ErrorAction SilentlyContinue
-
-Set-Service ssh-agent -StartupType Disabled
-
-New-Item -ItemType Directory -Force "$HOME\\.ssh" | Out-Null
-
-Copy-Item .\\ssh\\config, .\\ssh\\id\_rsa.pub "$HOME\\.ssh\\"
-
-ssh-add -l
-
-foreach ($h in "pve","pbs","docker-apps","docker-media") {
-
-&#x20;   ssh -o ClearAllForwardings=yes $h hostname
-
-}
-
-```
-
-
-
-## Ajouter ou supprimer un logiciel
-Dans `apps.txt` : `add:Identifiant` pour installer, `rem:Identifiant` pour supprimer.
-Trouver l'identifiant avec `winget search nom`.
-Lancer `apps.ps1` (PowerShell en administrateur), puis `git commit` et `git push`.
-
-## À retirer d'un ancien PC
-
-Le supprimer des Peers sur app.netbird.io.
-
-
-
-
-## Clé USB d'installation
-Copier `autounattend.xml` à la racine de la clé Windows 11.
-**Attention : le disque 0 est effacé sans confirmation.** Débrancher les autres disques et retirer la clé après l'installation.
+Ne placez jamais de clé privée, mot de passe, jeton ou autre secret dans le dépôt. `ssh/id_rsa.pub` est une clé publique, pas une clé privée.
