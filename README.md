@@ -115,3 +115,7 @@ Le supprimer des Peers sur app.netbird.io.
 
 
 
+
+## Clé USB d'installation
+Copier `autounattend.xml` à la racine de la clé Windows 11.
+**Attention : le disque 0 est effacé sans confirmation.** Débrancher les autres disques et retirer la clé après l'installation.
