@@ -1,25 +1,28 @@
-#Requires -RunAsAdministrator
-# Bootstrap : à lancer dans PowerShell en administrateur
-
-# 1. Bitwarden d'abord : il donne accès à tes identifiants (GitHub, Vaultwarden)
-winget install -e --id Bitwarden.Bitwarden --accept-source-agreements --accept-package-agreements
-Write-Host ""
-Write-Host "Ouvre Bitwarden, connecte-toi à ton Vaultwarden, puis appuie sur Entrée." -ForegroundColor Yellow
-Read-Host | Out-Null
-
-# 2. SSH : l'agent Windows entre en conflit avec celui de Bitwarden
-Stop-Service ssh-agent -ErrorAction SilentlyContinue
-Set-Service ssh-agent -StartupType Disabled
-New-Item -ItemType Directory -Force "$HOME\.ssh" | Out-Null
-Copy-Item "$PSScriptRoot\ssh\*" "$HOME\.ssh\" -Force
-
-# 3. Logiciels (add: / rem:) depuis apps.txt
-& "$PSScriptRoot\apps.ps1"
-
-# 4. Firefox : installé par apps.txt (Mozilla.Firefox)
-# Le définir par défaut reste manuel : Paramètres > Applications > Applications par défaut
-Write-Host ""
-Write-Host "Terminé. Reste à faire à la main :" -ForegroundColor Green
-Write-Host " - activer l'agent SSH dans Bitwarden"
-Write-Host " - définir Firefox comme navigateur par défaut"
-Write-Host " - se connecter à Firefox Sync (mot de passe + e-mail, non automatisable)"
+# Bootstrap for the public main branch. Safe to invoke with irm ... | iex.
+$ErrorActionPreference = 'Stop'
+$baseUrl = 'https://raw.githubusercontent.com/SamothRell/win11-config/main'
+$stage = Join-Path ([IO.Path]::GetTempPath()) ('win11-config-' + [guid]::NewGuid().ToString('N'))
+$files = @('setup.ps1', 'apps.ps1', 'apps.txt', 'settings.ps1', 'settings.txt', 'update.ps1', 'ssh/config', 'ssh/id_rsa.pub')
+try {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    New-Item -ItemType Directory -Path $stage -Force -ErrorAction Stop | Out-Null
+    foreach ($relative in $files) {
+        $destination = Join-Path $stage ($relative -replace '/', [IO.Path]::DirectorySeparatorChar)
+        $parent = Split-Path -Parent $destination
+        if (-not (Test-Path -LiteralPath $parent -PathType Container)) { New-Item -ItemType Directory -Path $parent -Force -ErrorAction Stop | Out-Null }
+        Write-Host "Downloading: $relative"
+        Invoke-WebRequest -Uri "$baseUrl/$relative" -OutFile $destination -UseBasicParsing -ErrorAction Stop
+        if (-not (Test-Path -LiteralPath $destination -PathType Leaf) -or (Get-Item -LiteralPath $destination).Length -eq 0) { throw "Download was empty or missing: $relative" }
+    }
+    Write-Host "All files staged in $stage. Existing files in `$HOME\win11-config are untouched."
+    $setupPath = Join-Path $stage 'setup.ps1'
+    $argumentList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $setupPath + '"'))
+    $setupProcess = Start-Process -FilePath 'powershell.exe' -ArgumentList $argumentList -Wait -PassThru
+    if (-not $setupProcess) { throw "Le processus PowerShell du menu n'a pas pu etre demarre." }
+    if ($setupProcess.ExitCode -ne 0) { throw "Le menu de configuration s'est termine avec le code $($setupProcess.ExitCode)." }
+} catch {
+    Write-Error "Bootstrap failed: $($_.Exception.Message)"
+    throw
+} finally {
+    if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force -ErrorAction SilentlyContinue }
+}

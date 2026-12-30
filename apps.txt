@@ -7,9 +7,9 @@ add:calibre.calibre
 add:CrystalDewWorld.CrystalDiskMark
 add:Famatech.AdvancedIPScanner
 add:Git.Git
-add:Google.AndroidCLI
-add:Google.AndroidStudio
-add:HandBrake.HandBrake
+rem:Google.AndroidCLI
+rem:Google.AndroidStudio
+rem:HandBrake.HandBrake
 add:Microsoft.AppInstaller
 add:Microsoft.DotNet.DesktopRuntime.10
 add:Microsoft.DotNet.Native.Runtime

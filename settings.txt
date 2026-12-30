@@ -1,0 +1,3 @@
+# Réglages de l'Explorateur Windows (true/false). Laissez les lignes commentées pour les ignorer.
+# ShowFileExtensions=true
+# ShowHiddenFiles=false
