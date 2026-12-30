@@ -9,6 +9,7 @@ Configuration manuelle et modulaire pour Windows 11, compatible avec Windows Pow
 - `apps.txt` / `apps.ps1` : `add:Identifiant` installe, `rem:Identifiant` désinstalle. Les codes winget d'application déjà présente, d'absence de mise à niveau et de désinstallation déjà absente sont des états sans changement. Un récapitulatif indique les résultats.
 - `settings.txt` / `settings.ps1` : options `ShowFileExtensions=true/false` et `ShowHiddenFiles=true/false` pour le profil utilisateur courant.
 - `update.ps1` : Windows Update / Microsoft Update via PSWindowsUpdate; l'UAC n'est sollicité qu'à cette étape, avec `-ExecutionPolicy Bypass` limité au processus enfant.
+- `autounattend.xml` : installation Windows en français et lancement du bootstrap GitHub au premier logon, avec confirmation interactive.
 - `ssh/config`, `ssh/id_rsa.pub` : configuration et clé publique uniquement.
 
 ## État de publication
@@ -28,6 +29,8 @@ Pour un clone local, ouvrez une session PowerShell normale :
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\setup.ps1
 ```
+
+Avec `autounattend.xml`, Windows télécharge et lance le bootstrap publié sur `main` au premier logon. La commande est interactive et suspend la fin du premier logon jusqu'à la fermeture du menu. Elle utilise le contexte élevé de `FirstLogonCommands`; les scripts d'installation/suppression et les réglages utilisateur peuvent donc agir avec des privilèges administrateur. Pour respecter le modèle recommandé (menu non élevé, UAC réservé aux mises à jour), exécutez plutôt le menu manuellement depuis une session PowerShell normale.
 
 L'option `-ExecutionPolicy Bypass` s'applique à ce processus enfant. N'exécutez pas l'ensemble du menu en administrateur : les désinstallations et réglages utilisateur doivent viser le compte courant. Le choix « Tout exécuter » lance logiciels, réglages et SSH avant de demander l'UAC pour les mises à jour.
 

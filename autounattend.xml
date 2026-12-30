@@ -87,6 +87,14 @@
         <SkipMachineOOBE>false</SkipMachineOOBE>
         <SkipUserOOBE>false</SkipUserOOBE>
       </OOBE>
+      <FirstLogonCommands>
+        <SynchronousCommand wcm:action="add">
+          <Order>1</Order>
+          <Description>Télécharger et lancer le menu de configuration Win11</Description>
+          <CommandLine>powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $u='https://raw.githubusercontent.com/SamothRell/win11-config/main/bootstrap.ps1'; [Net.ServicePointManager]::SecurityProtocol=[Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12; $p=Join-Path $env:TEMP 'win11-config-bootstrap.ps1'; Invoke-WebRequest -Uri $u -OutFile $p -UseBasicParsing; if ((Get-Item -LiteralPath $p).Length -eq 0) { throw 'Téléchargement vide' }; Unblock-File -LiteralPath $p; &amp; $p"</CommandLine>
+          <RequiresUserInput>true</RequiresUserInput>
+        </SynchronousCommand>
+      </FirstLogonCommands>
     </component>
   </settings>
 
